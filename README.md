@@ -1,48 +1,66 @@
 # IT Team Holiday Awards
 
-A festive page that introduces the five IT team holiday awards and sends voters to a Microsoft Form to cast their vote. Each award lights up a bulb on the string as people read it.
+A festive voting page for the IT team's five holiday awards, hosted on GitHub Pages. Voters enter their name, light up a string of holiday bulbs as they pick a teammate for each award, then seal their ballot.
 
-The page itself stores nothing and lists no names. Votes, voter names and results live only in your Microsoft Form.
+Votes are stored in Firebase (free). The database rules, not the page, decide who can do what:
 
-## 1. Create the Microsoft Form
+| Who | Can |
+|---|---|
+| Anyone with the link | Add **one** ballot per name, before the deadline |
+| Anyone with the link | Never read, change or delete any ballot |
+| You, signed in as organizer | See results, notes, and who voted and when; download a CSV |
 
-1. Go to forms.office.com and create a new form titled **IT Team Holiday Awards**.
-2. Add five **Text** questions, one per award (turn on **Long answer** only for the notes if you add them):
-   - The North Star: Who did you turn to when you needed direction?
-   - Clutch Elf: Who pulled off a last-minute save this year?
-   - Sleigh Team MVP: Who made working together better?
-   - Hot Cocoa Award: Who made your workdays warmer?
-   - The Snowflake: Whose ideas surprised and inspired you most?
-   - Optional: one more Long answer question, "Anything you'd like to say about your picks?"
-3. Open **Settings** (the … menu, then Settings) and set:
-   - **Only people in my organization can respond**
-   - **Record name** (on): this is how you see who voted
-   - **One response per person** (on): this is what stops revoting
-   - **End date**: Dec 18, 2026, 10:00 AM
-   - Leave **Allow respondents to edit their responses** off
-4. Click **Collect responses**, choose **Copy link**.
+GitHub Pages is public, so the page contains no teammate names and no secrets. The Firebase "config" you paste in is designed to be public; the rules are what protect the data.
 
-Tip: for consistent spelling (so votes don't split), you can use **Choice** questions with the team's names instead of Text questions. That puts the names inside the Form, which only signed-in coworkers can see.
+**Honor system note:** the page can't verify that someone typed their own name. It does stop a second ballot under the same name, and the organizer view shows every name and time, so anything odd is easy to spot.
 
-## 2. Add the link to the page
+---
 
-Open `index.html`, find this line near the bottom, and paste your link between the quotes:
+## Setup (about 20 minutes)
 
-```js
-const FORM_URL = '';
-```
+### 1. Create the Firebase project
+1. Go to console.firebase.google.com and sign in with a Google account.
+2. **Add project**, name it `it-holiday-awards`. You can turn Google Analytics off.
+3. On the free **Spark** plan you won't be charged.
 
-Until a link is there, the button reads "Voting link coming soon". To change the deadline, edit `CLOSES` on the line below it.
+### 2. Create the database
+1. In the left menu: **Build → Firestore Database → Create database**.
+2. Pick a location near you (for example `nam5 (United States)`), then **Start in production mode**.
 
-## 3. Turn on GitHub Pages
+### 3. Create your organizer login
+1. **Build → Authentication → Get started**.
+2. Under **Sign-in method**, enable **Email/Password** (leave "Email link" off).
+3. Go to **Users → Add user**. Enter your email and a strong password you don't use anywhere else.
+4. Copy the **User UID** shown in the list. You need it in the next step.
 
-1. Push this repo to GitHub.
-2. In the repo, go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, pick `main` and `/ (root)`, then **Save**.
-4. After a minute or two the site appears at `https://<your-username>.github.io/HolidayAwards/`.
+### 4. Lock down the database
+1. **Firestore Database → Rules**.
+2. Replace everything with the contents of `firestore.rules` from this repo.
+3. Replace `PASTE_YOUR_UID_HERE` with the User UID you copied.
+4. Click **Publish**.
 
-Note: GitHub Pages sites are public to anyone with the link, so the page deliberately contains no teammate names.
+The deadline in the rules is **Dec 18, 2026, 10:00 AM Eastern**. If your team is in another time zone, change the `15` (hours after midnight UTC) in `beforeDeadline()`. Central is `16`, Mountain `17`, Pacific `18`.
 
-## Results
+### 5. Connect the page
+1. **Project settings** (gear icon) → **Your apps** → click the **Web** icon `</>`, name it `awards-page`, and **Register app** (skip Hosting).
+2. Copy the `firebaseConfig = { ... }` object it shows.
+3. In `index.html`, near the top of the `<script type="module">`, replace `null` in
+   ```js
+   const FIREBASE_CONFIG = null;
+   ```
+   with that object, for example `const FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", ... };`
+4. In **Authentication → Settings → Authorized domains**, click **Add domain** and add `<your-username>.github.io`.
 
-In Microsoft Forms, open the **Responses** tab to see counts, who voted, and each person's picks. **Open results in Excel** gives you a spreadsheet you can sort by award.
+### 6. Publish on GitHub Pages
+1. Commit and push.
+2. In the repo: **Settings → Pages → Deploy from a branch → `main` / root → Save**.
+3. In a minute or two, the page is live at `https://<your-username>.github.io/HolidayAwards/`.
+
+### 7. Test it
+1. Open the page, enter a test name (for example "Test Person"), vote and seal.
+2. Try the same name again. It should say that name already voted.
+3. Click **Organizer sign-in** at the bottom, sign in, and check that the test ballot shows.
+4. To clear test data before sharing: **Firestore Database → Data**, delete the test documents in `voters` and `ballots`.
+
+## Viewing results
+Click **Organizer sign-in** at the bottom of the page. You'll see vote counts per award, the notes, a list of who voted and when, and a **Download CSV** button. You can also browse the raw data in the Firebase console under **Firestore Database → Data**.

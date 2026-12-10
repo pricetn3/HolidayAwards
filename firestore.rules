@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// IT Team Holiday Awards: database rules.
+// Paste this whole file into Firebase console > Firestore Database > Rules, then Publish.
+// Replace PASTE_YOUR_UID_HERE with your organizer account's User UID (Authentication > Users).
+//
+// What these rules guarantee, no matter what anyone does in their browser:
+//  - Anyone can ADD one ballot per name, but nobody except the organizer can READ ballots.
+//  - A sealed ballot can never be changed or deleted (no revoting under the same name).
+//  - Ballots are refused after the deadline: Dec 18, 2026, 10:00 AM Eastern (15:00 UTC).
+//  - Only the organizer account can list who voted and see the results.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOrganizer() {
+      return request.auth != null && request.auth.uid == 'PASTE_YOUR_UID_HERE';
+    }
+    function beforeDeadline() {
+      return request.time < timestamp.date(2026, 12, 18) + duration.value(15, 'h');
+    }
+    function validName(n) {
+      return n is string && n.size() >= 3 && n.size() <= 60;
+    }
+
+    // One small record per voter: name + time. Doc id is the voter's name, lowercased.
+    match /voters/{id} {
+      allow get: if true;                // lets the page say "this name already voted"
+      allow list: if isOrganizer();      // only the organizer sees the full list
+      allow create: if beforeDeadline()
+        && id.size() <= 60
+        && request.resource.data.keys().hasOnly(['name', 'at'])
+        && validName(request.resource.data.name)
+        && request.resource.data.at == request.time
+        && existsAfter(/databases/$(database)/documents/ballots/$(id));
+      allow update, delete: if false;
+    }
+
+    // The ballot itself: picks + optional notes. Created together with the voter record.
+    match /ballots/{id} {
+      allow read: if isOrganizer();
+      allow create: if beforeDeadline()
+        && id.size() <= 60
+        && request.resource.data.keys().hasOnly(['name', 'picks', 'notes', 'at'])
+        && validName(request.resource.data.name)
+        && request.resource.data.picks is map
+        && request.resource.data.picks.keys().hasOnly(['north', 'elf', 'sleigh', 'cocoa', 'flake'])
+        && request.resource.data.notes is map
+        && request.resource.data.notes.keys().hasOnly(['north', 'elf', 'sleigh', 'cocoa', 'flake'])
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/voters/$(id)).data.name == request.resource.data.name;
+      allow update, delete: if false;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

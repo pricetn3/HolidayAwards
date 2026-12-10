@@ -4,20 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IT Team Holiday Awards</title>
-<meta name="description" content="Meet this year's five IT team holiday awards, then cast your vote.">
+<meta name="description" content="Vote in this year's five IT team holiday awards.">
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, festive invitation
-   IDEA: Christmas lights strung across the page; each award is a bulb that lights up as you meet it
+   IDEA: Christmas lights strung across the page; each award is a bulb you light by voting
    PICTURE: an edge-to-edge light string under a gold deco-framed invite header
    COLOUR and TYPE: evergreen night, gold frame, snow-white cards, cranberry action; Dancing Script, Fraunces, Figtree
-   LAYOUT: framed header, full-bleed light string, award card walkthrough ending in the vote button */
+   LAYOUT: framed header, light string, one card at a time (name, 5 awards, review, done); organizer view behind sign-in */
 :root{color-scheme:dark;--bg:#0d2b22;--ink:#f6f3ec;--card:#fffdf8;--cink:#14241e;--soft:#4a5a53;--line:#cfc8b6;--red:#b3122e;--red2:#8f0e25;--gold:#f2c14e;--frame:#c9b27a;--muted:#a9c2b7}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(1200px 640px at 50% -10%,#1f6049 0,var(--bg) 62%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
+button,input,textarea{font:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -30,7 +32,7 @@ h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .fx i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite}
 @keyframes fall{to{transform:translate3d(36px,105vh,0)}}
-.pause{position:fixed;top:12px;right:12px;z-index:6;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 12px;border-radius:99px;border:1px solid #ffffff33;background:#0d2b22aa;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink);font:600 13px Figtree,system-ui,sans-serif;cursor:pointer;opacity:.85}
+.pause{position:fixed;top:12px;right:12px;z-index:6;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 12px;border-radius:99px;border:1px solid #ffffff33;background:#0d2b22aa;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;opacity:.85}
 .pause:hover,.pause:focus-visible{opacity:1}
 .pause svg{width:16px;height:16px}
 @media(max-width:600px){.pause{top:auto;bottom:16px;padding:0;width:44px;justify-content:center}.pause .pl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
@@ -44,9 +46,8 @@ h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
 .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:12px;font-size:clamp(13px,1.6vw,15px);text-transform:uppercase;letter-spacing:.16em;font-weight:600}
 .meta span+span::before{content:"◇";color:var(--gold);margin-right:16px}
 .sub{margin:14px auto 0;max-width:56ch;color:#cfe0d8;text-wrap:balance}
-.srow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px;margin-top:18px}
+.srow{display:flex;justify-content:center;margin-top:18px}
 .status{display:inline-block;padding:7px 16px;border-radius:99px;font-size:14px;background:#ffffff14;border:1px solid #ffffff33}
-.jump{color:var(--ink);font-weight:700;font-size:14px;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:600px){.hero{padding-inline:40px}.corner{width:30px;height:30px}.corner.tl,.corner.tr{top:14px}.corner.bl,.corner.br{bottom:14px}.corner.tl,.corner.bl{left:14px}.corner.tr,.corner.br{right:14px}}
 </style>
 <div class="fx" id="fx" aria-hidden="true"></div>
@@ -60,8 +61,8 @@ h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
   <svg class="rule" viewBox="0 0 260 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 8h104M154 8h104M10 3L4 8l6 5M16 3l-6 5 6 5M250 3l6 5-6 5M244 3l6 5-6 5"/><path d="M130 2l6 6-6 6-6-6z"/><circle cx="114" cy="8" r="1.6" fill="currentColor"/><circle cx="146" cy="8" r="1.6" fill="currentColor"/></svg>
   <h1>IT Team Holiday Awards</h1>
   <div class="meta"><span>2026</span><span>Five awards</span><span>One vote each</span></div>
-  <p class="sub">Meet the five awards and light up the string, then cast your vote for the teammates who made this year shine.</p>
-  <div class="srow"><span class="status" id="status">Voting closes Fri, Dec 18 at 10:00 AM</span><a class="jump" href="#" data-go="5">Skip to voting</a></div>
+  <p class="sub">Name a teammate for each award, add a why if you like, then seal your ballot.</p>
+  <div class="srow"><span class="status" id="status">Voting closes Fri, Dec 18 at 10:00 AM</span></div>
   <span class="dia" aria-hidden="true"></span>
 </header>
 
@@ -71,8 +72,9 @@ h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
 #nav{position:absolute;inset:0}
 #nav ol{list-style:none;margin:0;padding:0}
 #nav li{position:absolute;top:36px;transform:translateX(-50%)}
-.bulb{display:grid;justify-items:center;gap:0;background:none;border:0;padding:0 2px 6px;color:var(--ink);min-width:46px;font:inherit}
+.bulb{display:grid;justify-items:center;background:none;border:0;padding:0 2px 6px;color:var(--ink);min-width:46px}
 button.bulb{cursor:pointer}
+button.bulb:disabled{cursor:default}
 .bulb .cap{width:13px;height:11px;border-radius:3px 3px 1px 1px;background:linear-gradient(#b89a5e,#6e5630)}
 .bulb .glass{width:24px;height:34px;margin-top:-1px;border-radius:45% 45% 50% 50%/35% 35% 65% 65%;background:#2e5547;border:1.5px solid #ffffff66;transition:background .35s,box-shadow .35s,transform .2s}
 .bulb.on .glass{background:radial-gradient(circle at 40% 30%,#fffd 0,transparent 42%),var(--c);border-color:#fff8;box-shadow:0 0 16px 4px var(--c),0 0 50px 12px color-mix(in srgb,var(--c) 35%,transparent);animation:tw 2.3s ease-in-out infinite alternate}
@@ -86,7 +88,7 @@ button.bulb[aria-current=step] .tag{background:var(--gold);color:var(--cink);bor
 .lcap b{color:var(--gold)}
 @media(max-width:700px){.tag{display:none}.lights{height:136px}button.bulb[aria-current=step] .glass{outline:2px solid var(--gold);outline-offset:4px}}
 </style>
-<nav class="lights" aria-label="Awards">
+<nav class="lights" aria-label="Award steps">
   <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path id="w" d="M0 14 Q62.5 66 125 14 Q187.5 66 250 14 Q312.5 66 375 14 Q437.5 66 500 14 Q562.5 66 625 14 Q687.5 66 750 14 Q812.5 66 875 14 Q937.5 66 1000 14" fill="none" stroke="#06140f" stroke-width="3.5" vector-effect="non-scaling-stroke"/><use href="#w" stroke="#3d6b58" stroke-width="1" transform="translate(0 -1)"/></svg>
   <div id="nav"></div>
 </nav>
@@ -94,106 +96,232 @@ button.bulb[aria-current=step] .tag{background:var(--gold);color:var(--cink);bor
 <style>
 main{position:relative;z-index:1;padding:22px max(4vw,14px) 40px}
 .card{max-width:720px;margin:0 auto;background:var(--card);color:var(--cink);border-radius:22px;padding:clamp(22px,4vw,40px);box-shadow:0 30px 60px -20px #0009,0 0 0 6px #ffffff10;animation:pop .35s ease-out}
+.card.wide{max-width:960px}
 @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}}
 .head{display:flex;gap:18px;align-items:center;margin-bottom:12px}
 .badge{flex:none;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--gold);box-shadow:inset 0 0 0 3px var(--gold)}
 .badge svg{width:38px;height:38px}
 .kick{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--red)}
 .card h2{font-family:Fraunces,Georgia,serif;font-size:clamp(28px,4.5vw,40px);font-weight:700}
-.blurb{margin:6px 0 18px;color:var(--soft);font-size:17px}
-.think{margin:0;padding:14px 16px;border-radius:14px;background:#f4f1e8;font-size:17px}
-.think b{color:var(--red)}
+.blurb{margin:6px 0 20px;color:var(--soft);font-size:17px}
+.field{display:grid;gap:6px;margin-top:20px;font-weight:700}
+.blurb+.field,.blurb+form .field:first-child{margin-top:0}
+.field small{font-weight:400;color:var(--soft)}
+.field input,.field textarea{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--cink);font-weight:400}
+.field input.big{font-size:19px;padding:14px 16px;font-weight:600}
+.field textarea{min-height:90px;resize:vertical}
+.field ::placeholder{color:#6f7a74}
+.field input:focus,.field textarea:focus{border-color:var(--bg);outline:none;box-shadow:0 0 0 3px #f2c14e88}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 22px;border-radius:99px;border:2px solid transparent;font:700 16px Figtree,system-ui,sans-serif;cursor:pointer;text-decoration:none;transition:transform .1s,background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 22px;border-radius:99px;border:2px solid transparent;font-weight:700;cursor:pointer;transition:transform .1s,background .15s}
 .btn:active{transform:scale(.97)}
 .btn.pri{background:var(--red);color:#fff}
 .btn.pri:hover{background:var(--red2)}
 .btn.ghost{background:transparent;border-color:var(--line);color:var(--cink)}
 .btn.ghost:hover{border-color:var(--cink)}
-.btn.big{min-height:58px;font-size:19px;padding:14px 30px;width:100%}
-.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+.btn.link{background:none;border:0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;padding:10px 6px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
 .rev{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:10px}
-.rev li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#f4f1e8}
+.rev li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#f4f1e8}
 .rev .badge{width:44px;height:44px;box-shadow:inset 0 0 0 2px var(--gold)}
 .rev .badge svg{width:24px;height:24px}
 .rev b{display:block;font-size:15px}
-.rev em{font-style:normal;color:var(--soft);font-size:14px}
-.how{margin:18px 0 0;padding-left:20px;color:var(--soft)}
-.how li{margin:4px 0}
-.note{margin:14px 0 0;font-size:14px;color:var(--soft);text-align:center}
+.rev em{font-style:normal;color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+.rev .none{color:var(--red)}
+.done{text-align:center}
+.done .bow{width:120px;height:120px;margin:0 auto 10px}
+.msg{padding:12px 14px;border-radius:12px;background:#fde8eb;color:#7a0c1f;margin-top:16px;font-weight:600}
+.msg.ok{background:#fff4d6;color:#4a3600;font-weight:400}
+.conf{position:fixed;top:-14px;width:9px;height:14px;z-index:5;pointer-events:none;animation:drop 2.7s ease-in forwards}
+@keyframes drop{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+/* organizer view */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:18px}
+.box{background:#f4f1e8;border-radius:16px;padding:18px}
+.box h3{font-family:Fraunces,Georgia,serif;font-size:19px;margin-bottom:10px}
+.stat{font-family:Fraunces,Georgia,serif;font-size:44px;color:var(--red);line-height:1}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:15px;margin:5px 0}
+.bar .tr{height:12px;border-radius:6px;background:#e3ddcd;overflow:hidden}
+.bar .fl{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#c98a12,var(--gold))}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums}
+.bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar.win .nm{font-weight:700}
+.notes{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--soft)}
+.notes li{margin:4px 0;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e3ddcd;vertical-align:top}
+th{font-size:13px;color:var(--soft)}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
 footer{position:relative;z-index:1;text-align:center;padding:0 16px 40px;color:var(--muted);font-size:14px;max-width:70ch;margin:0 auto}
+footer .btn.link{color:var(--muted);font-size:14px}
 </style>
 <main id="app" aria-live="polite"></main>
-<footer>One vote per person. Votes are collected privately in Microsoft Forms. Only the organizer sees the results, and winners are revealed at the celebration.</footer>
+<footer><p>One ballot per name, final once sealed. Ballots are stored privately and only the organizer can view them; results never show who picked whom.</p><button class="btn link" id="orgBtn" type="button">Organizer sign-in</button></footer>
 
-<script>
-{
-// ===== Settings: paste your Microsoft Forms share link between the quotes =====
-const FORM_URL = '';
-const CLOSES = '2026-12-18T10:00';
-// ==============================================================================
+<script type="module">
+// ======================= SETTINGS (see README) =======================
+// Paste the config object from Firebase: Project settings > Your apps > SDK setup > Config
+const FIREBASE_CONFIG = null;
+const CLOSES = '2026-12-18T10:00';   // shown to voters; the database rules enforce the real cut-off
+// =====================================================================
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 const I={
  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>',
  cane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 22V8a4 4 0 0 1 8 0v1"/><path d="M9 12l3-2M9 16l3-2M9 20l3-2M11 6l2 3" stroke-width="1.6"/></svg>',
  sleigh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3l2 8h9l2-5h2"/><path d="M2 18h17a3 3 0 0 0 3-3"/><path d="M8 14v4M16 14v4"/></svg>',
  mug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h12v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/></svg>',
  flake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2M4 10.5l2.6-1.5-.1-3.5M20 13.5l-2.6 1.5.1 3.5M4 13.5l2.6 1.5-.1 3.5M20 10.5l-2.6-1.5.1-3.5"/></svg>',
- gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M2 9h20M12 9v12"/></svg>'
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+ bow:'<svg viewBox="0 0 120 120"><path d="M60 58C40 30 14 34 18 52s28 14 42 6zM60 58c20-28 46-24 42-6s-28 14-42 6z" fill="#b3122e"/><path d="M56 60l-18 44 12-4 8 10 4-48zM64 60l18 44-12-4-8 10-4-48z" fill="#8f0e25"/><circle cx="60" cy="58" r="9" fill="#f2c14e"/></svg>'
 };
 const AW=[
- {icon:'star',name:'The North Star',short:'North Star',c:'#f6c560',blurb:'The steady guide. When a project got foggy, this person helped everyone find the way.',q:'Who did you turn to when you needed direction?'},
- {icon:'cane',name:'Clutch Elf',short:'Clutch Elf',c:'#ff4d5e',blurb:'The behind-the-scenes fixer who saved a deadline, untangled a mess or made the impossible ship on time.',q:'Who pulled off a last-minute save this year?'},
- {icon:'sleigh',name:'Sleigh Team MVP',short:'Sleigh MVP',c:'#46d08f',blurb:'The best collaborator. They pulled their weight, made room for others and made teamwork feel easy.',q:'Who made working together better?'},
- {icon:'mug',name:'Hot Cocoa Award',short:'Hot Cocoa',c:'#ff9a4d',blurb:'The warmest presence on the team. Kind, encouraging and the reason meetings felt a little brighter.',q:'Who made your workdays warmer?'},
- {icon:'flake',name:'The Snowflake',short:'Snowflake',c:'#7cc4ff',blurb:'One of a kind. The most creative ideas and fresh thinking, no two alike.',q:'Whose ideas surprised and inspired you most?'}
+ {id:'north',icon:'star',name:'The North Star',short:'North Star',c:'#f6c560',blurb:'The steady guide. When a project got foggy, this person helped everyone find the way.',q:'Who did you turn to when you needed direction?'},
+ {id:'elf',icon:'cane',name:'Clutch Elf',short:'Clutch Elf',c:'#ff4d5e',blurb:'The behind-the-scenes fixer who saved a deadline, untangled a mess or made the impossible ship on time.',q:'Who pulled off a last-minute save this year?'},
+ {id:'sleigh',icon:'sleigh',name:'Sleigh Team MVP',short:'Sleigh MVP',c:'#46d08f',blurb:'The best collaborator. They pulled their weight, made room for others and made teamwork feel easy.',q:'Who made working together better?'},
+ {id:'cocoa',icon:'mug',name:'Hot Cocoa Award',short:'Hot Cocoa',c:'#ff9a4d',blurb:'The warmest presence on the team. Kind, encouraging and the reason meetings felt a little brighter.',q:'Who made your workdays warmer?'},
+ {id:'flake',icon:'flake',name:'The Snowflake',short:'Snowflake',c:'#7cc4ff',blurb:'One of a kind. The most creative ideas and fresh thinking, no two alike.',q:'Whose ideas surprised and inspired you most?'}
 ];
 const DECO=['#ff4d5e','#46d08f'];
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
+const slug=s=>norm(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
 const store={get(k){try{return JSON.parse(localStorage.getItem('itAwards.'+k))}catch(x){return null}},set(k,v){try{localStorage.setItem('itAwards.'+k,JSON.stringify(v))}catch(x){}}};
-let step=0,seen=store.get('seen')||[false,false,false,false,false],voted=!!store.get('voted'),paused=!!store.get('paused'),wasLit=null;
 const closeAt=new Date(CLOSES),isOpen=()=>Date.now()<=closeAt;
 
+let view='name',step=0,voter=store.get('voter')||'',picks={},notes={},sealed=store.get('sealed')||null,confirm=false,busy=false,err='',paused=!!store.get('paused'),wasLit=null,org=null;
+if(sealed){view='done';voter=sealed.name;picks=sealed.picks||{}}
+
+// ---------- Firebase (loaded only when configured) ----------
+let FB=null;
+async function fb(){if(!FIREBASE_CONFIG)return null;if(FB)return FB;
+ const [a,f,u]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore.js'),import(SDK+'firebase-auth.js')]);
+ const app=a.initializeApp(FIREBASE_CONFIG);FB={f,u,db:f.getFirestore(app),auth:u.getAuth(app)};return FB}
+
+// ---------- snow, pause, status ----------
 $('fx').innerHTML=Array.from({length:60},()=>{const s=1.5+Math.random()*5;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;opacity:${.3+Math.random()*.45};animation-duration:${8+Math.random()*12}s;animation-delay:-${Math.random()*18}s"></i>`}).join('');
 function applyPause(){document.body.classList.toggle('paused',paused);const b=$('pause');b.setAttribute('aria-pressed',paused);b.title=paused?'Play snow and lights':'Pause snow and lights';
  b.innerHTML=(paused?'<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>':'<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/></svg>')+`<span class="pl">${paused?'Play snow':'Pause snow'}</span>`}
 $('pause').addEventListener('click',()=>{paused=!paused;store.set('paused',paused);applyPause()});applyPause();
-
 function left(){const ms=closeAt-Date.now();if(ms<=0)return '';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d} day${d>1?'s':''}, ${h} hr left`:h?`${h} hr ${m} min left`:`${m} min left`}
-function setStatus(){const s=$('status');if(!isOpen()){s.textContent='Voting is closed. Thanks for celebrating the team!';return}
- const c=closeAt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+', '+closeAt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
- s.textContent=`Closes ${c} · ${left()}`}
+function setStatus(){const s=$('status');if(sealed){s.textContent='Your ballot is sealed. Thanks for voting!';return}if(!isOpen()){s.textContent='Voting is closed. Thanks for celebrating the team!';return}
+ const c=closeAt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+', '+closeAt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});s.textContent=`Closes ${c} · ${left()}`}
 setInterval(setStatus,60000);
 
-function drawNav(){const it=[...AW.map((a,i)=>({go:i,name:a.name,short:a.short,c:a.c,lit:seen[i],cur:step===i})),{go:5,name:'Cast your vote',short:'Vote',c:'#fff6ea',lit:voted,cur:step===5}];
+// ---------- lights ----------
+function drawNav(){const canGo=!!voter&&!sealed&&view!=='org';
+ const it=[...AW.map((a,i)=>({go:i,name:a.name,short:a.short,c:a.c,lit:!!picks[a.id],cur:view==='step'&&step===i})),{go:'review',name:'Review and seal',short:'Seal it',c:'#fff6ea',lit:!!sealed,cur:view==='review'}];
  const now=it.map(b=>b.lit);let h='';
  for(let k=0;k<8;k++){const x=(k+.5)/8*100,b=it[k-1];
   if(k>0&&k<7&&b){const fl=b.lit&&wasLit&&!wasLit[k-1]?' flick':'';
-   h+=`<li style="left:${x}%"><button class="bulb${b.lit?' on':''}${fl}" style="--c:${b.c}" data-go="${b.go}" ${b.cur?'aria-current="step"':''} aria-label="${esc(b.name)}${b.lit?' (lit)':''}"><span class="cap"></span><span class="glass" style="animation-delay:-${k*.6}s"></span><span class="tag">${esc(b.short)}</span></button></li>`}
+   h+=`<li style="left:${x}%"><button class="bulb${b.lit?' on':''}${fl}" style="--c:${b.c}" data-go="${b.go}" ${canGo?'':'disabled'} ${b.cur?'aria-current="step"':''} aria-label="${esc(b.name)}${b.lit?' (lit)':''}"><span class="cap"></span><span class="glass" style="animation-delay:-${k*.6}s"></span><span class="tag">${esc(b.short)}</span></button></li>`}
   else h+=`<li style="left:${x}%" aria-hidden="true"><span class="bulb on" style="--c:${DECO[k?1:0]}"><span class="cap"></span><span class="glass" style="animation-delay:-${k*.6}s"></span></span></li>`}
- wasLit=now;const n=seen.filter(Boolean).length;
- $('nav').innerHTML=`<ol>${h}</ol><p class="lcap">${step<5?`<b>${esc(AW[step].name)}</b> · `:'<b>Ready to vote</b> · '}${n} of 5 lights on</p>`}
+ wasLit=now;const n=AW.filter(a=>picks[a.id]).length;
+ const cap=view==='step'?`<b>${esc(AW[step].name)}</b> · `:view==='review'?'<b>Review</b> · ':view==='name'?'<b>Start here</b> · ':'';
+ $('nav').innerHTML=`<ol>${h}</ol><p class="lcap">${cap}${n} of 5 lights on${sealed?' · ballot sealed':''}</p>`}
 
-function awardView(){const a=AW[step];
- return `<article class="card"><div class="head"><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><p class="kick">Award ${step+1} of 5</p><h2>${esc(a.name)}</h2></div></div>
- <p class="blurb">${esc(a.blurb)}</p><p class="think"><b>Think about it:</b> ${esc(a.q)}</p>
- <div class="nav"><button class="btn ghost" data-go="${step-1}" ${step===0?'disabled':''}>Back</button><button class="btn pri" data-go="${step+1}">${step===4?'I’m ready to vote':'Next award'}</button></div></article>`}
+// ---------- views ----------
+const card=(inner,cls='')=>`<article class="card ${cls}">${inner}</article>`;
+function nameView(){return card(`<div class="head"><div class="badge" aria-hidden="true">${I.user}</div><div><p class="kick">Before you vote</p><h2>Who's voting?</h2></div></div>
+ <p class="blurb">Enter your first and last name. Each name gets one ballot, and your picks stay private.</p>
+ <form id="nameForm" novalidate><div class="field"><label for="voterName">Your full name</label><input id="voterName" class="big" autocomplete="name" maxlength="60" value="${esc(voter)}" placeholder="First and last name" required></div>
+ ${err?`<p class="msg" role="alert">${esc(err)}</p>`:''}
+ ${!FIREBASE_CONFIG?'<p class="msg ok">Voting isn’t connected yet. The organizer is finishing setup, so check back soon.</p>':''}
+ <div class="nav"><span></span><button class="btn pri" type="submit" ${busy||!isOpen()?'disabled':''}>${busy?'Checking…':!isOpen()?'Voting is closed':'Start my ballot'}</button></div></form>`)}
+function stepView(){const a=AW[step],cur=picks[a.id]||'';
+ return card(`<div class="head"><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><p class="kick">Award ${step+1} of 5</p><h2>${esc(a.name)}</h2></div></div>
+ <p class="blurb">${esc(a.blurb)}</p>
+ <div class="field"><label for="pickTxt">${esc(a.q)}</label><input id="pickTxt" class="big" autocomplete="off" maxlength="60" value="${esc(cur)}" placeholder="Teammate's name"></div>
+ <div class="field"><label for="note">Why them? <small>Optional, but specifics make recognition land</small></label><textarea id="note" maxlength="280" placeholder="The moment that earned it…">${esc(notes[a.id]||'')}</textarea></div>
+ <div class="nav"><button class="btn ghost" data-act="back">Back</button><span>${cur?'':'<button class="btn link" data-act="next">Skip this one</button>'}<button class="btn pri" data-act="next">${step===4?'Review ballot':'Next award'}</button></span></div>`)}
+function reviewView(){const n=AW.filter(a=>picks[a.id]).length;
+ return card(`<p class="kick">Voting as ${esc(voter)}</p><h2>Check your ballot</h2><p class="blurb">Tap any award to change it. Once you seal it, your ballot is final.</p>
+ <ul class="rev">${AW.map((a,i)=>`<li><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><b>${esc(a.name)}</b>${picks[a.id]?`<em>${esc(picks[a.id])}${notes[a.id]?' · “'+esc(notes[a.id])+'”':''}</em>`:'<em class="none">No pick yet</em>'}</div><button class="btn link" data-go="${i}">Edit<span class="sr"> ${esc(a.name)}</span></button></li>`).join('')}</ul>
+ ${err?`<p class="msg" role="alert">${esc(err)}</p>`:''}
+ ${confirm?`<div class="msg ok" role="alert"><b>Seal for good?</b> You get one ballot, and you won't be able to change your picks after this.${n<5?` You've left ${5-n} award${5-n>1?'s':''} blank.`:''}</div>
+ <div class="nav"><button class="btn ghost" data-act="unconfirm">Not yet</button><button class="btn pri" data-act="seal" ${busy?'disabled':''}>${busy?'Sealing…':'Yes, seal my ballot'}</button></div>`
+ :`<div class="nav"><button class="btn ghost" data-go="4">Back</button><button class="btn pri" data-act="ask" ${!n||!FIREBASE_CONFIG||!isOpen()?'disabled':''}>Seal my ballot</button></div>`}`)}
+function doneView(){return card(`<div class="bow" aria-hidden="true">${I.bow}</div><p class="kick">Ballot sealed</p><h2>Thank you, ${esc(voter.split(' ')[0])}!</h2>
+ <p class="blurb">Your vote is in and final. Winners will be revealed at the celebration.</p>
+ <ul class="rev" style="text-align:left">${AW.map(a=>`<li><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><b>${esc(a.name)}</b><em>${picks[a.id]?esc(picks[a.id]):'Left blank'}</em></div><span></span></li>`).join('')}</ul>`,'done')}
+function alreadyView(){return card(`<div class="head"><div class="badge" aria-hidden="true">${I.bow.replace('viewBox="0 0 120 120"','viewBox="10 20 100 90"')}</div><div><p class="kick">Already voted</p><h2>${esc(voter)} has a sealed ballot</h2></div></div>
+ <p class="blurb">Each name can vote once. If that wasn't you, or you think something's off, let the organizer know.</p>
+ <div class="nav"><button class="btn ghost" data-act="rename">Use a different name</button></div>`)}
 
-function voteView(){const ready=!!FORM_URL&&isOpen();
- return `<article class="card"><div class="head"><div class="badge" aria-hidden="true">${I.gift}</div><div><p class="kick">${voted?'Thanks for voting!':'All lit up'}</p><h2>${voted?'Your vote is on its way':'Cast your vote'}</h2></div></div>
- <p class="blurb">${voted?'If the form didn’t finish sending, you can open it again below. Microsoft Forms only accepts one response per person.':'You’ll name one teammate for each award, with an optional note on why. Your vote is private and only the organizer sees results.'}</p>
- <ul class="rev">${AW.map(a=>`<li><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><b>${esc(a.name)}</b><em>${esc(a.q)}</em></div></li>`).join('')}</ul>
- <ol class="how"><li>Sign in with your work account if asked.</li><li>Type a teammate’s name for each award.</li><li>Click Submit. That’s it: one vote per person.</li></ol>
- <div class="nav"><a class="btn pri big" id="voteBtn" href="${ready?esc(FORM_URL):'#'}" target="_blank" rel="noopener" ${ready?'':'aria-disabled="true"'}>${!isOpen()?'Voting is closed':ready?(voted?'Open the voting form again':'Vote now in Microsoft Forms'):'Voting link coming soon'}</a></div>
- <p class="note">${ready?'Opens Microsoft Forms in a new tab.':isOpen()?'The organizer will share the link shortly.':''}</p>
- <div class="nav"><button class="btn ghost" data-go="4">Back to the awards</button></div></article>`}
+// ---------- organizer ----------
+function orgView(){if(!org||!org.user)return card(`<div class="head"><div class="badge" aria-hidden="true">${I.lock}</div><div><p class="kick">Organizer only</p><h2>Sign in to see results</h2></div></div>
+ <p class="blurb">Ballots can only be read after signing in with the organizer account. Everyone else is turned away by the database itself.</p>
+ <form id="orgForm"><div class="field"><label for="oe">Email</label><input id="oe" type="email" autocomplete="username" required></div>
+ <div class="field"><label for="op">Password</label><input id="op" type="password" autocomplete="current-password" required></div>
+ ${err?`<p class="msg" role="alert">${esc(err)}</p>`:''}
+ <div class="nav"><button class="btn ghost" type="button" data-act="leaveOrg">Back to voting</button><button class="btn pri" type="submit" ${busy||!FIREBASE_CONFIG?'disabled':''}>${busy?'Signing in…':'Sign in'}</button></div></form>`);
+ const B=org.ballots||[],V=(org.voters||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
+ const tally=id=>{const m=new Map();B.forEach(b=>{const v=norm(b.picks&&b.picks[id]);if(!v)return;const k=[...m.keys()].find(x=>x.toLowerCase()===v.toLowerCase())||v;m.set(k,(m.get(k)||0)+1)});return [...m].sort((a,b)=>b[1]-a[1])};
+ const t=ms=>ms?new Date(ms).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+ return card(`<p class="kick">Organizer view · ${esc(org.user.email||'')}</p><h2>Results so far</h2>
+ <div class="grid"><div class="box"><h3>Ballots sealed</h3><div class="stat">${B.length}</div></div>
+ <div class="box"><h3>Export</h3><div class="nav" style="margin-top:6px"><button class="btn ghost" data-act="csv">Download CSV</button><button class="btn ghost" data-act="refresh">Refresh</button><button class="btn link" data-act="signout">Sign out</button></div></div></div>
+ <div class="grid">${AW.map(a=>{const r=tally(a.id),max=r[0]?r[0][1]:1,ns=B.map(b=>b.notes&&b.notes[a.id]).filter(Boolean);
+  return `<div class="box"><h3>${esc(a.name)}</h3>${r.length?r.map(([n,c])=>`<div class="bar ${c===max?'win':''}"><span class="nm" title="${esc(n)}">${esc(n)}</span><span class="tr"><span class="fl" style="width:${(c/max*100).toFixed(0)}%"></span></span><span class="n">${c}</span></div>`).join(''):'<p class="blurb" style="margin:0">No votes yet.</p>'}${ns.length?`<ul class="notes">${ns.map(x=>`<li>“${esc(x)}”</li>`).join('')}</ul>`:''}</div>`}).join('')}</div>
+ <div class="box" style="margin-top:16px"><h3>Who voted and when</h3><div class="scroll"><table><thead><tr><th>Name</th><th>Sealed</th></tr></thead><tbody>${V.length?V.map(v=>`<tr><td>${esc(v.name)}</td><td class="t">${esc(t(v.at))}</td></tr>`).join(''):'<tr><td colspan="2">No one yet</td></tr>'}</tbody></table></div>
+ <p class="blurb" style="margin:10px 0 0;font-size:14px">This list is kept separate from the picks above, which never show who chose whom.</p></div>
+ ${err?`<p class="msg" role="alert">${esc(err)}</p>`:''}`,'wide')}
+async function loadOrg(){const F=await fb();if(!F)return;busy=true;err='';render();
+ try{const [bs,vs]=await Promise.all([F.f.getDocs(F.f.collection(F.db,'ballots')),F.f.getDocs(F.f.collection(F.db,'voters'))]);
+  org.ballots=bs.docs.map(d=>d.data());org.voters=vs.docs.map(d=>{const x=d.data();return {name:x.name,at:x.at&&x.at.toMillis?x.at.toMillis():0}})}
+ catch(x){err=x.code==='permission-denied'?'This account isn’t the organizer account, so results stay locked.':'Couldn’t load results. Try Refresh.'}
+ busy=false;render()}
+function csv(){const rows=[['Award','Pick','Note']];(org.ballots||[]).forEach(b=>AW.forEach(a=>{if(b.picks&&b.picks[a.id])rows.push([a.name,b.picks[a.id],(b.notes&&b.notes[a.id])||''])}));
+ rows.push([]);rows.push(['Voter','Sealed']);(org.voters||[]).forEach(v=>rows.push([v.name,v.at?new Date(v.at).toISOString():'']));
+ const text=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download='it-holiday-awards-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 
-function render(){if(step<5){seen[step]=true;store.set('seen',seen)}drawNav();$('app').innerHTML=step<5?awardView():voteView();setStatus()}
-function go(t){step=Math.max(0,Math.min(5,+t));render();const n=document.querySelector('.lights');window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-12),behavior:'smooth'})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled){e.preventDefault();go(b.dataset.go);return}
- const v=e.target.closest('#voteBtn');if(v&&v.getAttribute('aria-disabled')!=='true'){voted=true;store.set('voted',true);setTimeout(render,400)}});
+// ---------- flow ----------
+function render(){drawNav();$('app').innerHTML=view==='org'?orgView():view==='done'?doneView():view==='already'?alreadyView():view==='review'?reviewView():view==='step'?stepView():nameView();setStatus()}
+function capture(){if(view!=='step')return;const a=AW[step],t=$('pickTxt'),n=$('note');
+ if(t){const v=norm(t.value);if(v)picks[a.id]=v;else delete picks[a.id]}
+ if(n){const nv=n.value.trim();if(nv)notes[a.id]=nv;else delete notes[a.id]}}
+function go(t){capture();err='';confirm=false;if(sealed){view='done'}else if(!voter){view='name'}else if(t==='review'){view='review'}else if(t==='name'){view='name'}else{view='step';step=+t}render();
+ const n=document.querySelector('.lights');window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-12),behavior:'smooth'})}
+
+document.addEventListener('submit',async e=>{e.preventDefault();
+ if(e.target.id==='nameForm'){const v=norm($('voterName').value);err='';
+  if(!/\S+\s+\S+/.test(v)||slug(v).length<3){err='Please enter your first and last name.';return render()}
+  voter=v;store.set('voter',v);const F=await fb().catch(()=>null);
+  if(F){busy=true;render();try{const s=await F.f.getDoc(F.f.doc(F.db,'voters',slug(v)));busy=false;if(s.exists()){view='already';return render()}}catch(x){busy=false}}
+  go(0)}
+ if(e.target.id==='orgForm'){const F=await fb();if(!F)return;busy=true;err='';render();
+  try{const c=await F.u.signInWithEmailAndPassword(F.auth,$('oe').value.trim(),$('op').value);org={user:c.user};busy=false;loadOrg()}
+  catch(x){busy=false;err='That email and password didn’t work.';render()}}});
+$('app').addEventListener('input',e=>{if(e.target.id==='pickTxt'){capture();drawNav()}});
+$('app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pickTxt'){e.preventDefault();go(step<4?step+1:'review')}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-go],[data-act]');if(!b||b.disabled)return;
+ if(b.dataset.go!==undefined)return go(b.dataset.go);
+ const act=b.dataset.act;
+ if(act==='back')return go(step===0?'name':step-1);
+ if(act==='next')return go(step<4?step+1:'review');
+ if(act==='ask'){confirm=true;return render()}
+ if(act==='unconfirm'){confirm=false;return render()}
+ if(act==='rename'){voter='';store.set('voter','');return go('name')}
+ if(act==='leaveOrg'){err='';view=sealed?'done':voter?'step':'name';return render()}
+ if(act==='refresh')return loadOrg();
+ if(act==='csv')return csv();
+ if(act==='signout'){const F=await fb();if(F)await F.u.signOut(F.auth);org=null;view=sealed?'done':'name';return render()}
+ if(act==='seal'){const F=await fb();if(!F||busy)return;busy=true;err='';render();
+  const id=slug(voter),p={},nt={};AW.forEach(a=>{if(picks[a.id])p[a.id]=picks[a.id].slice(0,60);if(notes[a.id])nt[a.id]=notes[a.id].slice(0,280)});
+  try{const w=F.f.writeBatch(F.db);const at=F.f.serverTimestamp();
+   w.set(F.f.doc(F.db,'voters',id),{name:voter,at});w.set(F.f.doc(F.db,'ballots',id),{name:voter,picks:p,notes:nt,at});await w.commit();
+   sealed={name:voter,picks:p};store.set('sealed',sealed);view='done';confetti()}
+  catch(x){confirm=false;if(x.code==='permission-denied'){let taken=false;try{taken=(await F.f.getDoc(F.f.doc(F.db,'voters',id))).exists()}catch(y){}
+    if(taken){view='already'}else err=isOpen()?'That didn’t go through. Please try again in a moment.':'Voting has closed, so the ballot couldn’t be sealed.'}
+   else err='That didn’t go through. Check your connection and try again.'}
+  busy=false;render()}});
+$('orgBtn').addEventListener('click',async()=>{err='';capture();org=org||{};const F=await fb().catch(()=>null);
+ if(F&&F.auth.currentUser){org.user=F.auth.currentUser;view='org';render();loadOrg()}else{view='org';render()}
+ window.scrollTo({top:document.querySelector('.lights').offsetTop,behavior:'smooth'})});
+function confetti(){if(paused||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=['#f2c14e','#b3122e','#ffffff','#46d08f','#7cc4ff'];for(let i=0;i<56;i++){const s=document.createElement('i');s.className='conf';s.style.left=Math.random()*100+'vw';s.style.background=c[i%c.length];s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3500)}}
 render();
-}
 </script>
 </body>
 </html>

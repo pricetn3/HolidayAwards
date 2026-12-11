@@ -141,6 +141,7 @@ main{position:relative;z-index:1;padding:22px max(4vw,14px) 40px}
 .done .bow{width:120px;height:120px;margin:0 auto 10px}
 .msg{padding:12px 14px;border-radius:12px;background:#fde8eb;color:#7a0c1f;margin-top:16px;font-weight:600}
 .msg.ok{background:#fff4d6;color:#4a3600;font-weight:400}
+.msg.ok2{background:#e3f4ea;color:#0f4d2c;margin:0 0 18px;text-align:center}
 .conf{position:fixed;top:-14px;width:9px;height:14px;z-index:5;pointer-events:none;animation:drop 2.7s ease-in forwards}
 @keyframes drop{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
 footer{position:relative;z-index:1;text-align:center;padding:0 16px 40px;color:var(--muted);font-size:14px;max-width:70ch;margin:0 auto}
@@ -177,11 +178,14 @@ const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
 const store={get(k){try{return JSON.parse(localStorage.getItem('itAwards.'+k))}catch(x){return null}},set(k,v){try{localStorage.setItem('itAwards.'+k,JSON.stringify(v))}catch(x){}}};
 const closeAt=new Date(CLOSES),isOpen=()=>Date.now()<=closeAt;
 
-let view='name',step=0,voter=store.get('voter')||'',picks={},notes={},sealed=store.get('sealed')||null,confirm=false,busy=false,unlocked=false,err='',paused=!!store.get('paused'),wasLit=null;
+let view='name',step=0,voter=store.get('voter')||'',picks={},notes={},sealed=store.get('sealed')||null,confirm=false,busy=false,unlocked=false,tried=false,err='',paused=!!store.get('paused'),wasLit=null;
 if(sealed){view='done';voter=sealed.name;picks=sealed.picks||{}}
 
 // ---------- talking to the Sheet ----------
-async function sendBallot(body){const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(body)});return r.json()}
+async function sendBallot(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+ try{const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(body),signal:c.signal});const txt=await r.text();
+  try{return JSON.parse(txt)}catch(x){return {ok:false,error:'badresponse'}}}
+ finally{clearTimeout(t)}}
 
 // ---------- snow, pause, status ----------
 $('fx').innerHTML=Array.from({length:60},()=>{const s=1.5+Math.random()*5;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;opacity:${.3+Math.random()*.45};animation-duration:${8+Math.random()*12}s;animation-delay:-${Math.random()*18}s"></i>`}).join('');
@@ -227,11 +231,11 @@ function stepView(preview){const a=AW[preview?0:step],cur=preview?'':(picks[a.id
 function reviewView(){const n=AW.filter(a=>picks[a.id]).length;
  return card(`<p class="kick">Voting as ${esc(voter)}</p><h2>Check your ballot</h2><p class="blurb">Tap any award to change it. Once you wrap it up, your ballot is final.</p>
  <ul class="rev">${AW.map((a,i)=>`<li><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><b>${esc(a.name)}</b>${picks[a.id]?`<em>${esc(picks[a.id])}${notes[a.id]?' · “'+esc(notes[a.id])+'”':''}</em>`:'<em class="none">No pick yet</em>'}</div><button class="btn link" data-go="${i}">Edit<span class="sr"> ${esc(a.name)}</span></button></li>`).join('')}</ul>
- ${err?`<p class="msg" role="alert">${esc(err)}</p>`:''}
+ ${err&&!confirm?`<p class="msg" role="alert"><b>Your ballot wasn’t sent.</b> ${esc(err)}</p>`:''}
  ${confirm?`<div class="msg ok" role="alert"><b>Wrap it up for good?</b> You get one ballot, and you won't be able to change your picks after this.${n<5?` You've left ${5-n} award${5-n>1?'s':''} blank.`:''}</div>
  <div class="nav"><button class="btn ghost" data-act="unconfirm">Not yet</button><button class="btn pri" data-act="seal" ${busy?'disabled':''}>${busy?'Wrapping…':'Yes, wrap it up'}</button></div>`
- :`<div class="nav"><button class="btn ghost" data-go="4">Back</button><button class="btn pri" data-act="ask" ${!n||!SCRIPT_URL||!isOpen()?'disabled':''}>Wrap my ballot</button></div>`}`)}
-function doneView(){return card(`<div class="bow" aria-hidden="true">${I.bow}</div><p class="kick">Ballot wrapped</p><h2>Thank you, ${esc(voter.split(' ')[0])}!</h2>
+ :`<div class="nav"><button class="btn ghost" data-go="4">Back</button><button class="btn pri" ${err?'data-act="seal"':'data-act="ask"'} ${!n||!SCRIPT_URL||!isOpen()||busy?'disabled':''}>${busy?'Wrapping…':err?'Try again':'Wrap my ballot'}</button></div>`}`)}
+function doneView(){return card(`<p class="msg ok2" role="status">✓ Delivered! Your ballot was received and saved.</p><div class="bow" aria-hidden="true">${I.bow}</div><p class="kick">Ballot wrapped</p><h2>Thank you, ${esc(voter.split(' ')[0])}!</h2>
  <p class="blurb">Your vote is in and final. Winners will be revealed at the celebration.</p>
  <ul class="rev" style="text-align:left">${AW.map(a=>`<li><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><b>${esc(a.name)}</b><em>${picks[a.id]?esc(picks[a.id]):'Left blank'}</em></div><span></span></li>`).join('')}</ul>`,'done')}
 
@@ -265,14 +269,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-go],
  if(act==='rename'){voter='';unlocked=false;store.set('voter','');return go('name')}
  if(act==='seal'){if(!SCRIPT_URL||busy)return;busy=true;err='';render();
   const p={},nt={};AW.forEach(a=>{if(picks[a.id])p[a.id]=picks[a.id].slice(0,60);if(notes[a.id])nt[a.id]=notes[a.id].slice(0,280)});
+  const ok=()=>{sealed={name:voter,picks:p};store.set('sealed',sealed);view='done';confetti()};
   try{const r=await sendBallot({name:voter,picks:p,notes:nt});confirm=false;
-   if(r.ok){sealed={name:voter,picks:p};store.set('sealed',sealed);view='done';confetti()}
-   else if(r.error==='already')view='already';
-   else if(r.error==='closed')err='Voting has closed, so the ballot couldn’t be wrapped.';
-   else if(r.error==='name')err='Please go back and enter your first and last name.';
-   else err='That didn’t go through. Please try again in a moment.'}
-  catch(x){confirm=false;err='That didn’t go through. Check your connection and try again.'}
-  busy=false;render()}});
+   if(r.ok)ok();
+   else if(r.error==='already'){if(tried)ok();else view='already'}   // a retry after a slow first try: the first one landed
+   else if(r.error==='closed')err='Voting has closed, so your ballot couldn’t be wrapped.';
+   else if(r.error==='name')err='Your name needs a first and last name. Use “Enter a different name” to fix it.';
+   else{tried=true;err='We couldn’t deliver your ballot just now. Your picks are still here, so please try again in a minute.'}}
+  catch(x){confirm=false;tried=true;err=x&&x.name==='AbortError'?'This is taking longer than it should. Your picks are still here, so please try again.':'We couldn’t reach the ballot box. Check your connection and try again. Your picks are still here.'}
+  busy=false;render();if(err){const m=document.querySelector('.msg[role=alert]');m&&m.scrollIntoView({block:'center',behavior:'smooth'})}}});
 function confetti(){if(paused||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=['#f2c14e','#b3122e','#ffffff','#46d08f','#7cc4ff'];for(let i=0;i<56;i++){const s=document.createElement('i');s.className='conf';s.style.left=Math.random()*100+'vw';s.style.background=c[i%c.length];s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3500)}}
 render();
 </script>

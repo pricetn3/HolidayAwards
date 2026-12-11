@@ -13,17 +13,27 @@
 /* VOICE: warm, festive invitation
    IDEA: Christmas lights strung across the page; each award is a bulb you light by voting
    PICTURE: an edge-to-edge light string under a gold deco-framed invite header
-   COLOUR and TYPE: evergreen night, gold frame, snow-white cards, cranberry action; Dancing Script, Fraunces, Figtree
+   COLOUR and TYPE: evergreen night warming to cranberry as you scroll, gold frame, snow-white cards, cranberry action; Dancing Script, Fraunces, Figtree
    LAYOUT: framed header, light string, one card at a time (name, 5 awards, review, done) */
 :root{color-scheme:dark;--bg:#0d2b22;--ink:#f6f3ec;--card:#fffdf8;--cink:#14241e;--soft:#4a5a53;--line:#cfc8b6;--red:#b3122e;--red2:#8f0e25;--gold:#f2c14e;--frame:#c9b27a;--muted:#a9c2b7}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(1200px 640px at 50% -10%,#1f6049 0,var(--bg) 62%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+html{background:#0d2b22}
+body{margin:0;background:radial-gradient(1200px 640px at 50% 0,#1f6049 0,transparent 60%) no-repeat,linear-gradient(180deg,#0d2b22 0%,#11301f 28%,#2a1a1c 58%,#4a1220 80%,#5e1426 100%);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
 button,input,textarea{font:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .paused .fx i,.paused .glass{animation-play-state:paused!important}
+/* evergreen at the top, warming to cranberry as you scroll */
+@supports (animation-timeline: scroll()){
+ body{background:transparent}
+ body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+ body::before{background:radial-gradient(1200px 640px at 50% -10%,#1f6049 0,transparent 62%),linear-gradient(180deg,#0f3326,#0b2219)}
+ body::after{background:radial-gradient(1100px 720px at 50% 115%,#8a1d31 0,transparent 70%),linear-gradient(180deg,#2c0d16,#5c1325);opacity:0;animation:redden linear both;animation-timeline:scroll(root)}
+ @keyframes redden{to{opacity:1}}
+}
+@media (prefers-reduced-motion:reduce){@supports (animation-timeline: scroll()){body::after{animation:redden linear both!important;animation-timeline:scroll(root)!important}}}
 </style>
 </head>
 <body>

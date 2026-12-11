@@ -5,7 +5,7 @@ A festive voting page for the IT team's five holiday awards, hosted on GitHub Pa
 Each ballot is saved as a row in a Google Sheet that only you can open. A small Google Apps Script attached to the Sheet receives the ballots and enforces the rules, so nobody can get around them from their browser:
 
 - Anyone with the link can **add** a ballot, but nobody can **read** the Sheet except you.
-- **One ballot per name.** A second ballot under the same name is refused.
+- **One ballot per person.** A second ballot under the same or a matching name is refused. Matching ignores capitals, spacing, accents and middle names, and understands "Last, First", first initials, short forms (Josh/Joshua) and common nicknames (Dave/David).
 - Ballots are refused after **Dec 18, 2026, 10:00 AM Eastern**.
 - The time on each row is stamped by Google, not the voter's computer.
 

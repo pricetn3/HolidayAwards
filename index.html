@@ -128,6 +128,15 @@ main{position:relative;z-index:1;padding:22px max(4vw,14px) 40px}
 .rev em{font-style:normal;color:var(--soft);font-size:14px;overflow-wrap:anywhere}
 .rev .none{color:var(--red)}
 .done{text-align:center}
+.gate{position:relative;max-width:720px;margin:0 auto;min-height:540px}
+.gate .locked{filter:blur(4px) saturate(.55);opacity:.5;pointer-events:none;user-select:none;animation:none}
+.gatepanel{position:absolute;inset:0;display:grid;place-items:start center;padding:clamp(24px,7vw,70px) 12px 12px;z-index:2}
+.gatepanel .card{width:100%;max-width:470px;box-shadow:0 30px 80px -10px #000c,0 0 0 2px var(--gold)}
+.gatepanel .head{margin-bottom:6px}
+.gatepanel .badge{width:56px;height:56px}.gatepanel .badge svg{width:30px;height:30px}
+.gatepanel h2{font-size:clamp(26px,4vw,32px)}
+.gatepanel .blurb{margin-bottom:16px}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
 .done .bow{width:120px;height:120px;margin:0 auto 10px}
 .msg{padding:12px 14px;border-radius:12px;background:#fde8eb;color:#7a0c1f;margin-top:16px;font-weight:600}
 .msg.ok{background:#fff4d6;color:#4a3600;font-weight:400}
@@ -164,7 +173,6 @@ const DECO=['#ff4d5e','#46d08f'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
-const slug=s=>norm(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
 const store={get(k){try{return JSON.parse(localStorage.getItem('itAwards.'+k))}catch(x){return null}},set(k,v){try{localStorage.setItem('itAwards.'+k,JSON.stringify(v))}catch(x){}}};
 const closeAt=new Date(CLOSES),isOpen=()=>Date.now()<=closeAt;
 
@@ -194,23 +202,29 @@ function drawNav(){const canGo=!!voter&&!sealed&&view!=='already';
    h+=`<li style="left:${x}%"><button class="bulb${b.lit?' on':''}${fl}" style="--c:${b.c}" data-go="${b.go}" ${canGo?'':'disabled'} ${b.cur?'aria-current="step"':''} aria-label="${esc(b.name)}${b.lit?' (lit)':''}"><span class="cap"></span><span class="glass" style="animation-delay:-${k*.6}s"></span><span class="tag">${esc(b.short)}</span></button></li>`}
   else h+=`<li style="left:${x}%" aria-hidden="true"><span class="bulb on" style="--c:${DECO[k?1:0]}"><span class="cap"></span><span class="glass" style="animation-delay:-${k*.6}s"></span></span></li>`}
  wasLit=now;const n=AW.filter(a=>picks[a.id]).length;
- const cap=view==='step'?`<b>${esc(AW[step].name)}</b> · `:view==='review'?'<b>Review</b> · ':view==='name'?'<b>Start here</b> · ':'';
+ const cap=view==='step'?`<b>${esc(AW[step].name)}</b> · `:view==='review'?'<b>Review</b> · ':view==='name'?'<b>Enter your name to start</b> · ':view==='already'?'<b>Already voted</b> · ':'';
  $('nav').innerHTML=`<ol>${h}</ol><p class="lcap">${cap}${n} of 5 lights on${sealed?' · ballot sealed':''}</p>`}
 
 // ---------- views ----------
 const card=(inner,cls='')=>`<article class="card ${cls}">${inner}</article>`;
-function nameView(){return card(`<div class="head"><div class="badge" aria-hidden="true">${I.user}</div><div><p class="kick">Before you vote</p><h2>Who's voting?</h2></div></div>
- <p class="blurb">Enter your first and last name. Each name gets one ballot, and your picks stay private.</p>
- <form id="nameForm" novalidate><div class="field"><label for="voterName">Your full name</label><input id="voterName" class="big" autocomplete="name" maxlength="60" value="${esc(voter)}" placeholder="First and last name" required></div>
- ${err?`<p class="msg" role="alert">${esc(err)}</p>`:''}
+function namePanel(){return card(`<div class="head"><div class="badge" aria-hidden="true">${I.user}</div><div><p class="kick">Before you vote</p><h2 id="gateH">Who's voting?</h2></div></div>
+ <p class="blurb">Enter your first and last name to unlock your ballot. Each person can vote once.</p>
+ <form id="nameForm" novalidate><div class="field"><label for="voterName">Your full name</label><input id="voterName" class="big" autocomplete="name" maxlength="60" value="${esc(voter)}" placeholder="First and last name" aria-describedby="nameHint${err?' nameErr':''}" ${err?'aria-invalid="true"':''} required></div>
+ <p class="hint" id="nameHint">Use the name your teammates know you by, for example Jordan Smith.</p>
+ ${err?`<p class="msg" id="nameErr" role="alert">${esc(err)}</p>`:''}
  ${!SCRIPT_URL?'<p class="msg ok">Voting isn’t connected yet. The organizer is finishing setup, so check back soon.</p>':''}
- <div class="nav"><span></span><button class="btn pri" type="submit" ${busy||!isOpen()?'disabled':''}>${busy?'Checking…':!isOpen()?'Voting is closed':'Start my ballot'}</button></div></form>`)}
-function stepView(){const a=AW[step],cur=picks[a.id]||'';
- return card(`<div class="head"><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><p class="kick">Award ${step+1} of 5</p><h2>${esc(a.name)}</h2></div></div>
+ <div class="nav"><span></span><button class="btn pri" type="submit" ${busy||!isOpen()?'disabled':''}>${busy?'Checking…':!isOpen()?'Voting is closed':'Unlock my ballot'}</button></div></form>`)}
+function alreadyPanel(){return card(`<div class="head"><div class="badge" aria-hidden="true">${I.user}</div><div><p class="kick">Already voted</p><h2 id="gateH">You've already voted</h2></div></div>
+ <p class="blurb">There's already a sealed ballot for <b>${esc(voter)}</b>, and each person can vote once. Thanks for taking part!</p>
+ <p class="hint">Not you? If you share a name with a teammate or think this is a mistake, let the organizer know.</p>
+ <div class="nav"><span></span><button class="btn ghost" data-act="rename">Enter a different name</button></div>`)}
+function gate(panel){return `<div class="gate"><div class="locked" inert aria-hidden="true">${stepView(true)}</div><div class="gatepanel" role="dialog" aria-modal="false" aria-labelledby="gateH">${panel}</div></div>`}
+function stepView(preview){const a=AW[preview?0:step],cur=preview?'':(picks[a.id]||'');
+ return card(`<div class="head"><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><p class="kick">Award ${(preview?0:step)+1} of 5</p><h2>${esc(a.name)}</h2></div></div>
  <p class="blurb">${esc(a.blurb)}</p>
  <div class="field"><label for="pickTxt">${esc(a.q)}</label><input id="pickTxt" class="big" autocomplete="off" maxlength="60" value="${esc(cur)}" placeholder="Teammate's name"></div>
- <div class="field"><label for="note">Why them? <small>Optional, but specifics make recognition land</small></label><textarea id="note" maxlength="280" placeholder="The moment that earned it…">${esc(notes[a.id]||'')}</textarea></div>
- <div class="nav"><button class="btn ghost" data-act="back">Back</button><span>${cur?'':'<button class="btn link" data-act="next">Skip this one</button>'}<button class="btn pri" data-act="next">${step===4?'Review ballot':'Next award'}</button></span></div>`)}
+ <div class="field"><label for="note">Why them? <small>Optional, but specifics make recognition land</small></label><textarea id="note" maxlength="280" placeholder="The moment that earned it…">${preview?'':esc(notes[a.id]||'')}</textarea></div>
+ <div class="nav"><button class="btn ghost" data-act="back">Back</button><span>${cur?'':'<button class="btn link" data-act="next">Skip this one</button>'}<button class="btn pri" data-act="next">${(preview?0:step)===4?'Review ballot':'Next award'}</button></span></div>`)}
 function reviewView(){const n=AW.filter(a=>picks[a.id]).length;
  return card(`<p class="kick">Voting as ${esc(voter)}</p><h2>Check your ballot</h2><p class="blurb">Tap any award to change it. Once you seal it, your ballot is final.</p>
  <ul class="rev">${AW.map((a,i)=>`<li><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><b>${esc(a.name)}</b>${picks[a.id]?`<em>${esc(picks[a.id])}${notes[a.id]?' · “'+esc(notes[a.id])+'”':''}</em>`:'<em class="none">No pick yet</em>'}</div><button class="btn link" data-go="${i}">Edit<span class="sr"> ${esc(a.name)}</span></button></li>`).join('')}</ul>
@@ -221,12 +235,9 @@ function reviewView(){const n=AW.filter(a=>picks[a.id]).length;
 function doneView(){return card(`<div class="bow" aria-hidden="true">${I.bow}</div><p class="kick">Ballot sealed</p><h2>Thank you, ${esc(voter.split(' ')[0])}!</h2>
  <p class="blurb">Your vote is in and final. Winners will be revealed at the celebration.</p>
  <ul class="rev" style="text-align:left">${AW.map(a=>`<li><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><b>${esc(a.name)}</b><em>${picks[a.id]?esc(picks[a.id]):'Left blank'}</em></div><span></span></li>`).join('')}</ul>`,'done')}
-function alreadyView(){return card(`<div class="head"><div class="badge" aria-hidden="true">${I.bow.replace('viewBox="0 0 120 120"','viewBox="10 20 100 90"')}</div><div><p class="kick">Already voted</p><h2>${esc(voter)} has a sealed ballot</h2></div></div>
- <p class="blurb">Each name can vote once. If that wasn't you, or you think something's off, let the organizer know.</p>
- <div class="nav"><button class="btn ghost" data-act="rename">Use a different name</button></div>`)}
 
 // ---------- flow ----------
-function render(){drawNav();$('app').innerHTML=view==='done'?doneView():view==='already'?alreadyView():view==='review'?reviewView():view==='step'?stepView():nameView();setStatus()}
+function render(){drawNav();$('app').innerHTML=view==='done'?doneView():view==='already'?gate(alreadyPanel()):view==='review'?reviewView():view==='step'?stepView():gate(namePanel());setStatus()}
 function capture(){if(view!=='step')return;const a=AW[step],t=$('pickTxt'),n=$('note');
  if(t){const v=norm(t.value);if(v)picks[a.id]=v;else delete picks[a.id]}
  if(n){const nv=n.value.trim();if(nv)notes[a.id]=nv;else delete notes[a.id]}}
@@ -234,11 +245,15 @@ function go(t){capture();err='';confirm=false;if(sealed){view='done'}else if(!vo
  const n=document.querySelector('.lights');window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-12),behavior:'smooth'})}
 
 document.addEventListener('submit',async e=>{e.preventDefault();
- if(e.target.id==='nameForm'){const v=norm($('voterName').value);err='';
-  if(!/\S+\s+\S+/.test(v)||slug(v).length<3){err='Please enter your first and last name.';return render()}
+ if(e.target.id==='nameForm'){let v=norm($('voterName').value);err='';
+  if(/^[^,]+,[^,]+$/.test(v)){const [l,f]=v.split(',');v=norm(f+' '+l)}
+  const parts=v.replace(/,/g,' ').split(' ').filter(Boolean);
+  if(parts.length<2){err='Please enter both your first and last name.';return render()}
+  if(/\d|[@#$%^*_=+<>{}\[\]|\\/]/.test(v)){err='Names can only use letters, spaces, hyphens and apostrophes.';return render()}
+  if(parts.every(w=>w.replace(/[^\p{L}]/gu,'').length<2)){err='Please spell out at least your first or last name in full.';return render()}
   voter=v;store.set('voter',v);
-  if(SCRIPT_URL){busy=true;render();try{const done=await checkVoted(v);busy=false;if(done){view='already';return render()}}catch(x){busy=false}}
-  go(0)}
+  if(SCRIPT_URL){busy=true;render();try{const done=await checkVoted(v);busy=false;if(done){view='already';return render()}}catch(x){busy=false;err='Couldn’t check your name just now. Please try again.';return render()}}
+  go(0);setTimeout(()=>{const f=$('pickTxt');f&&f.focus({preventScroll:true})},350)}
 });
 $('app').addEventListener('input',e=>{if(e.target.id==='pickTxt'){capture();drawNav()}});
 $('app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pickTxt'){e.preventDefault();go(step<4?step+1:'review')}});

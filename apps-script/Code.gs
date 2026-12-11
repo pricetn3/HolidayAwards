@@ -48,9 +48,9 @@ const NICK_GROUP = {};
 NICK.forEach((g, i) => g.forEach(n => { (NICK_GROUP[n] = NICK_GROUP[n] || []).push(i); }));
 
 function parts_(raw) {
-  let s = String(raw || '').replace(/^'/, '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  let s = String(raw || '').replace(/^'/, '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   if (s.indexOf(',') > -1) { const [last, first] = s.split(','); s = (first || '') + ' ' + last; }  // "Barnes, Jeremy"
-  const w = s.replace(/[^a-z\s\-']/g, ' ').replace(/['’]/g, '').replace(/-/g, ' ').split(/\s+/).filter(Boolean)
+  const w = s.replace(/[^a-z\s\-']/g, ' ').replace(/['\u2019]/g, '').replace(/-/g, ' ').split(/\s+/).filter(Boolean)
     .filter(x => !/^(jr|sr|ii|iii|iv|mr|mrs|ms|dr)$/.test(x));
   if (w.length < 2) return null;
   return { first: w[0], last: w.slice(1).filter(x => x.length > 1) };  // drop middle initials

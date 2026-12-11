@@ -74,7 +74,8 @@ button,input,textarea{font:inherit}
 #nav li{position:absolute;top:36px;transform:translateX(-50%)}
 .bulb{display:grid;justify-items:center;background:none;border:0;padding:0 2px 6px;color:var(--ink);min-width:46px}
 button.bulb{cursor:pointer}
-button.bulb:disabled{cursor:default}
+button.bulb:disabled{cursor:not-allowed}
+button.bulb:disabled .tag{opacity:.6}
 .bulb .cap{width:13px;height:11px;border-radius:3px 3px 1px 1px;background:linear-gradient(#b89a5e,#6e5630)}
 .bulb .glass{width:24px;height:34px;margin-top:-1px;border-radius:45% 45% 50% 50%/35% 35% 65% 65%;background:#2e5547;border:1.5px solid #ffffff66;transition:background .35s,box-shadow .35s,transform .2s}
 .bulb.on .glass{background:radial-gradient(circle at 40% 30%,#fffd 0,transparent 42%),var(--c);border-color:#fff8;box-shadow:0 0 16px 4px var(--c),0 0 50px 12px color-mix(in srgb,var(--c) 35%,transparent);animation:tw 2.3s ease-in-out infinite alternate}
@@ -176,7 +177,7 @@ const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
 const store={get(k){try{return JSON.parse(localStorage.getItem('itAwards.'+k))}catch(x){return null}},set(k,v){try{localStorage.setItem('itAwards.'+k,JSON.stringify(v))}catch(x){}}};
 const closeAt=new Date(CLOSES),isOpen=()=>Date.now()<=closeAt;
 
-let view='name',step=0,voter=store.get('voter')||'',picks={},notes={},sealed=store.get('sealed')||null,confirm=false,busy=false,err='',paused=!!store.get('paused'),wasLit=null;
+let view='name',step=0,voter=store.get('voter')||'',picks={},notes={},sealed=store.get('sealed')||null,confirm=false,busy=false,unlocked=false,err='',paused=!!store.get('paused'),wasLit=null;
 if(sealed){view='done';voter=sealed.name;picks=sealed.picks||{}}
 
 // ---------- talking to the Sheet ----------
@@ -193,7 +194,7 @@ function setStatus(){const s=$('status');if(sealed){s.textContent='Your ballot i
 setInterval(setStatus,60000);
 
 // ---------- lights ----------
-function drawNav(){const canGo=!!voter&&!sealed&&view!=='already';
+function drawNav(){const canGo=unlocked&&!sealed&&(view==='step'||view==='review');
  const it=[...AW.map((a,i)=>({go:i,name:a.name,short:a.short,c:a.c,lit:!!picks[a.id],cur:view==='step'&&step===i})),{go:'review',name:'Review and wrap',short:'Wrap it',c:'#fff6ea',lit:!!sealed,cur:view==='review'}];
  const now=it.map(b=>b.lit);let h='';
  for(let k=0;k<8;k++){const x=(k+.5)/8*100,b=it[k-1];
@@ -239,7 +240,7 @@ function render(){drawNav();$('app').innerHTML=view==='done'?doneView():view==='
 function capture(){if(view!=='step')return;const a=AW[step],t=$('pickTxt'),n=$('note');
  if(t){const v=norm(t.value);if(v)picks[a.id]=v;else delete picks[a.id]}
  if(n){const nv=n.value.trim();if(nv)notes[a.id]=nv;else delete notes[a.id]}}
-function go(t){capture();err='';confirm=false;if(sealed){view='done'}else if(!voter){view='name'}else if(t==='review'){view='review'}else if(t==='name'){view='name'}else{view='step';step=+t}render();
+function go(t){capture();err='';confirm=false;if(sealed){view='done'}else if(!unlocked||!voter){view='name'}else if(t==='review'){view='review'}else if(t==='name'){view='name'}else{view='step';step=+t}render();
  const n=document.querySelector('.lights');window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-12),behavior:'smooth'})}
 
 document.addEventListener('submit',async e=>{e.preventDefault();
@@ -250,7 +251,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();
   if(/\d|[@#$%^*_=+<>{}\[\]|\\/]/.test(v)){err='Names can only use letters, spaces, hyphens and apostrophes.';return render()}
   if(parts.every(w=>w.replace(/[^\p{L}]/gu,'').length<2)){err='Please spell out at least your first or last name in full.';return render()}
   voter=v;store.set('voter',v);
-  go(0);setTimeout(()=>{const f=$('pickTxt');f&&f.focus({preventScroll:true})},350)}
+  unlocked=true;go(0);setTimeout(()=>{const f=$('pickTxt');f&&f.focus({preventScroll:true})},350)}
 });
 $('app').addEventListener('input',e=>{if(e.target.id==='pickTxt'){capture();drawNav()}});
 $('app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pickTxt'){e.preventDefault();go(step<4?step+1:'review')}});
@@ -261,7 +262,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-go],
  if(act==='next')return go(step<4?step+1:'review');
  if(act==='ask'){confirm=true;return render()}
  if(act==='unconfirm'){confirm=false;return render()}
- if(act==='rename'){voter='';store.set('voter','');return go('name')}
+ if(act==='rename'){voter='';unlocked=false;store.set('voter','');return go('name')}
  if(act==='seal'){if(!SCRIPT_URL||busy)return;busy=true;err='';render();
   const p={},nt={};AW.forEach(a=>{if(picks[a.id])p[a.id]=picks[a.id].slice(0,60);if(notes[a.id])nt[a.id]=notes[a.id].slice(0,280)});
   try{const r=await sendBallot({name:voter,picks:p,notes:nt});confirm=false;

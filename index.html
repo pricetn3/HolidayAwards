@@ -61,7 +61,7 @@ button,input,textarea{font:inherit}
   <svg class="rule" viewBox="0 0 260 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 8h104M154 8h104M10 3L4 8l6 5M16 3l-6 5 6 5M250 3l6 5-6 5M244 3l6 5-6 5"/><path d="M130 2l6 6-6 6-6-6z"/><circle cx="114" cy="8" r="1.6" fill="currentColor"/><circle cx="146" cy="8" r="1.6" fill="currentColor"/></svg>
   <h1>IT Team Holiday Awards</h1>
   <div class="meta"><span>2026</span><span>Five awards</span><span>One vote each</span></div>
-  <p class="sub">Name a teammate for each award, add a why if you like, then seal your ballot.</p>
+  <p class="sub">Name a teammate for each award, add a why if you like, then wrap up your ballot like a present.</p>
   <div class="srow"><span class="status" id="status">Voting closes Fri, Dec 18 at 10:00 AM</span></div>
   <span class="dia" aria-hidden="true"></span>
 </header>
@@ -145,7 +145,7 @@ main{position:relative;z-index:1;padding:22px max(4vw,14px) 40px}
 footer{position:relative;z-index:1;text-align:center;padding:0 16px 40px;color:var(--muted);font-size:14px;max-width:70ch;margin:0 auto}
 </style>
 <main id="app" aria-live="polite"></main>
-<footer><p>One ballot per person, final once sealed. Ballots are stored privately and only the organizer can see them.</p></footer>
+<footer><p>One ballot per person, final once it's wrapped. Ballots are stored privately and only the organizer can see them.</p></footer>
 
 <script type="module">
 // ======================= SETTINGS (see README) =======================
@@ -188,13 +188,13 @@ function applyPause(){document.body.classList.toggle('paused',paused);const b=$(
  b.innerHTML=(paused?'<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>':'<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/></svg>')+`<span class="pl">${paused?'Play snow':'Pause snow'}</span>`}
 $('pause').addEventListener('click',()=>{paused=!paused;store.set('paused',paused);applyPause()});applyPause();
 function left(){const ms=closeAt-Date.now();if(ms<=0)return '';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d} day${d>1?'s':''}, ${h} hr left`:h?`${h} hr ${m} min left`:`${m} min left`}
-function setStatus(){const s=$('status');if(sealed){s.textContent='Your ballot is sealed. Thanks for voting!';return}if(!isOpen()){s.textContent='Voting is closed. Thanks for celebrating the team!';return}
+function setStatus(){const s=$('status');if(sealed){s.textContent='Your ballot is wrapped. Thanks for voting!';return}if(!isOpen()){s.textContent='Voting is closed. Thanks for celebrating the team!';return}
  const c=closeAt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+', '+closeAt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});s.textContent=`Closes ${c} · ${left()}`}
 setInterval(setStatus,60000);
 
 // ---------- lights ----------
 function drawNav(){const canGo=!!voter&&!sealed&&view!=='already';
- const it=[...AW.map((a,i)=>({go:i,name:a.name,short:a.short,c:a.c,lit:!!picks[a.id],cur:view==='step'&&step===i})),{go:'review',name:'Review and seal',short:'Seal it',c:'#fff6ea',lit:!!sealed,cur:view==='review'}];
+ const it=[...AW.map((a,i)=>({go:i,name:a.name,short:a.short,c:a.c,lit:!!picks[a.id],cur:view==='step'&&step===i})),{go:'review',name:'Review and wrap',short:'Wrap it',c:'#fff6ea',lit:!!sealed,cur:view==='review'}];
  const now=it.map(b=>b.lit);let h='';
  for(let k=0;k<8;k++){const x=(k+.5)/8*100,b=it[k-1];
   if(k>0&&k<7&&b){const fl=b.lit&&wasLit&&!wasLit[k-1]?' flick':'';
@@ -202,7 +202,7 @@ function drawNav(){const canGo=!!voter&&!sealed&&view!=='already';
   else h+=`<li style="left:${x}%" aria-hidden="true"><span class="bulb on" style="--c:${DECO[k?1:0]}"><span class="cap"></span><span class="glass" style="animation-delay:-${k*.6}s"></span></span></li>`}
  wasLit=now;const n=AW.filter(a=>picks[a.id]).length;
  const cap=view==='step'?`<b>${esc(AW[step].name)}</b> · `:view==='review'?'<b>Review</b> · ':view==='name'?'<b>Enter your name to start</b> · ':view==='already'?'<b>Already voted</b> · ':'';
- $('nav').innerHTML=`<ol>${h}</ol><p class="lcap">${cap}${n} of 5 lights on${sealed?' · ballot sealed':''}</p>`}
+ $('nav').innerHTML=`<ol>${h}</ol><p class="lcap">${cap}${n} of 5 lights on${sealed?' · ballot wrapped':''}</p>`}
 
 // ---------- views ----------
 const card=(inner,cls='')=>`<article class="card ${cls}">${inner}</article>`;
@@ -213,7 +213,7 @@ function namePanel(){return card(`<div class="head"><div class="badge" aria-hidd
  ${!SCRIPT_URL?'<p class="msg ok">Voting isn’t connected yet. The organizer is finishing setup, so check back soon.</p>':''}
  <div class="nav"><span></span><button class="btn pri" type="submit" ${!isOpen()?'disabled':''}>${!isOpen()?'Voting is closed':'Unlock my ballot'}</button></div></form>`)}
 function alreadyPanel(){return card(`<div class="head"><div class="badge" aria-hidden="true">${I.user}</div><div><p class="kick">Already voted</p><h2 id="gateH">You've already voted</h2></div></div>
- <p class="blurb">There's already a sealed ballot for <b>${esc(voter)}</b>, and each person can vote once. Thanks for taking part!</p>
+ <p class="blurb">There's already a wrapped ballot for <b>${esc(voter)}</b>, and each person can vote once. Thanks for taking part!</p>
  <p class="hint">If you think this is a mistake, let the organizer know.</p>
  <div class="nav"><span></span><button class="btn ghost" data-act="rename">Enter a different name</button></div>`)}
 function gate(panel){return `<div class="gate"><div class="locked" inert aria-hidden="true">${stepView(true)}</div><div class="gatepanel" role="dialog" aria-modal="false" aria-labelledby="gateH">${panel}</div></div>`}
@@ -224,13 +224,13 @@ function stepView(preview){const a=AW[preview?0:step],cur=preview?'':(picks[a.id
  <div class="field"><label for="note">Why them? <small>Optional, but specifics make recognition land</small></label><textarea id="note" maxlength="280" placeholder="The moment that earned it…">${preview?'':esc(notes[a.id]||'')}</textarea></div>
  <div class="nav"><button class="btn ghost" data-act="back">Back</button><span>${cur?'':'<button class="btn link" data-act="next">Skip this one</button>'}<button class="btn pri" data-act="next">${(preview?0:step)===4?'Review ballot':'Next award'}</button></span></div>`)}
 function reviewView(){const n=AW.filter(a=>picks[a.id]).length;
- return card(`<p class="kick">Voting as ${esc(voter)}</p><h2>Check your ballot</h2><p class="blurb">Tap any award to change it. Once you seal it, your ballot is final.</p>
+ return card(`<p class="kick">Voting as ${esc(voter)}</p><h2>Check your ballot</h2><p class="blurb">Tap any award to change it. Once you wrap it up, your ballot is final.</p>
  <ul class="rev">${AW.map((a,i)=>`<li><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><b>${esc(a.name)}</b>${picks[a.id]?`<em>${esc(picks[a.id])}${notes[a.id]?' · “'+esc(notes[a.id])+'”':''}</em>`:'<em class="none">No pick yet</em>'}</div><button class="btn link" data-go="${i}">Edit<span class="sr"> ${esc(a.name)}</span></button></li>`).join('')}</ul>
  ${err?`<p class="msg" role="alert">${esc(err)}</p>`:''}
- ${confirm?`<div class="msg ok" role="alert"><b>Seal for good?</b> You get one ballot, and you won't be able to change your picks after this.${n<5?` You've left ${5-n} award${5-n>1?'s':''} blank.`:''}</div>
- <div class="nav"><button class="btn ghost" data-act="unconfirm">Not yet</button><button class="btn pri" data-act="seal" ${busy?'disabled':''}>${busy?'Sealing…':'Yes, seal my ballot'}</button></div>`
- :`<div class="nav"><button class="btn ghost" data-go="4">Back</button><button class="btn pri" data-act="ask" ${!n||!SCRIPT_URL||!isOpen()?'disabled':''}>Seal my ballot</button></div>`}`)}
-function doneView(){return card(`<div class="bow" aria-hidden="true">${I.bow}</div><p class="kick">Ballot sealed</p><h2>Thank you, ${esc(voter.split(' ')[0])}!</h2>
+ ${confirm?`<div class="msg ok" role="alert"><b>Wrap it up for good?</b> You get one ballot, and you won't be able to change your picks after this.${n<5?` You've left ${5-n} award${5-n>1?'s':''} blank.`:''}</div>
+ <div class="nav"><button class="btn ghost" data-act="unconfirm">Not yet</button><button class="btn pri" data-act="seal" ${busy?'disabled':''}>${busy?'Wrapping…':'Yes, wrap it up'}</button></div>`
+ :`<div class="nav"><button class="btn ghost" data-go="4">Back</button><button class="btn pri" data-act="ask" ${!n||!SCRIPT_URL||!isOpen()?'disabled':''}>Wrap my ballot</button></div>`}`)}
+function doneView(){return card(`<div class="bow" aria-hidden="true">${I.bow}</div><p class="kick">Ballot wrapped</p><h2>Thank you, ${esc(voter.split(' ')[0])}!</h2>
  <p class="blurb">Your vote is in and final. Winners will be revealed at the celebration.</p>
  <ul class="rev" style="text-align:left">${AW.map(a=>`<li><div class="badge" aria-hidden="true">${I[a.icon]}</div><div><b>${esc(a.name)}</b><em>${picks[a.id]?esc(picks[a.id]):'Left blank'}</em></div><span></span></li>`).join('')}</ul>`,'done')}
 
@@ -267,7 +267,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-go],
   try{const r=await sendBallot({name:voter,picks:p,notes:nt});confirm=false;
    if(r.ok){sealed={name:voter,picks:p};store.set('sealed',sealed);view='done';confetti()}
    else if(r.error==='already')view='already';
-   else if(r.error==='closed')err='Voting has closed, so the ballot couldn’t be sealed.';
+   else if(r.error==='closed')err='Voting has closed, so the ballot couldn’t be wrapped.';
    else if(r.error==='name')err='Please go back and enter your first and last name.';
    else err='That didn’t go through. Please try again in a moment.'}
   catch(x){confirm=false;err='That didn’t go through. Check your connection and try again.'}

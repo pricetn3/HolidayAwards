@@ -145,7 +145,7 @@ main{position:relative;z-index:1;padding:22px max(4vw,14px) 40px}
 footer{position:relative;z-index:1;text-align:center;padding:0 16px 40px;color:var(--muted);font-size:14px;max-width:70ch;margin:0 auto}
 </style>
 <main id="app" aria-live="polite"></main>
-<footer><p>One ballot per name, final once sealed. Ballots are stored privately and only the organizer can see them.</p></footer>
+<footer><p>One ballot per person, final once sealed. Ballots are stored privately and only the organizer can see them.</p></footer>
 
 <script type="module">
 // ======================= SETTINGS (see README) =======================
@@ -180,7 +180,6 @@ let view='name',step=0,voter=store.get('voter')||'',picks={},notes={},sealed=sto
 if(sealed){view='done';voter=sealed.name;picks=sealed.picks||{}}
 
 // ---------- talking to the Sheet ----------
-async function checkVoted(name){const r=await fetch(SCRIPT_URL+'?check='+encodeURIComponent(name));return (await r.json()).voted===true}
 async function sendBallot(body){const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(body)});return r.json()}
 
 // ---------- snow, pause, status ----------
@@ -208,15 +207,14 @@ function drawNav(){const canGo=!!voter&&!sealed&&view!=='already';
 // ---------- views ----------
 const card=(inner,cls='')=>`<article class="card ${cls}">${inner}</article>`;
 function namePanel(){return card(`<div class="head"><div class="badge" aria-hidden="true">${I.user}</div><div><p class="kick">Before you vote</p><h2 id="gateH">Who's voting?</h2></div></div>
- <p class="blurb">Enter your first and last name to unlock your ballot. Each person can vote once.</p>
- <form id="nameForm" novalidate><div class="field"><label for="voterName">Your full name</label><input id="voterName" class="big" autocomplete="name" maxlength="60" value="${esc(voter)}" placeholder="First and last name" aria-describedby="nameHint${err?' nameErr':''}" ${err?'aria-invalid="true"':''} required></div>
- <p class="hint" id="nameHint">Use the name your teammates know you by, for example Jordan Smith.</p>
+ <p class="blurb">Enter your first and last name to unlock your ballot.</p>
+ <form id="nameForm" novalidate><div class="field"><label for="voterName">Your full name</label><input id="voterName" class="big" autocomplete="name" maxlength="60" value="${esc(voter)}" placeholder="First and last name" ${err?'aria-describedby="nameErr" ':''}${err?'aria-invalid="true"':''} required></div>
  ${err?`<p class="msg" id="nameErr" role="alert">${esc(err)}</p>`:''}
  ${!SCRIPT_URL?'<p class="msg ok">Voting isn’t connected yet. The organizer is finishing setup, so check back soon.</p>':''}
- <div class="nav"><span></span><button class="btn pri" type="submit" ${busy||!isOpen()?'disabled':''}>${busy?'Checking…':!isOpen()?'Voting is closed':'Unlock my ballot'}</button></div></form>`)}
+ <div class="nav"><span></span><button class="btn pri" type="submit" ${!isOpen()?'disabled':''}>${!isOpen()?'Voting is closed':'Unlock my ballot'}</button></div></form>`)}
 function alreadyPanel(){return card(`<div class="head"><div class="badge" aria-hidden="true">${I.user}</div><div><p class="kick">Already voted</p><h2 id="gateH">You've already voted</h2></div></div>
  <p class="blurb">There's already a sealed ballot for <b>${esc(voter)}</b>, and each person can vote once. Thanks for taking part!</p>
- <p class="hint">Not you? If you share a name with a teammate or think this is a mistake, let the organizer know.</p>
+ <p class="hint">If you think this is a mistake, let the organizer know.</p>
  <div class="nav"><span></span><button class="btn ghost" data-act="rename">Enter a different name</button></div>`)}
 function gate(panel){return `<div class="gate"><div class="locked" inert aria-hidden="true">${stepView(true)}</div><div class="gatepanel" role="dialog" aria-modal="false" aria-labelledby="gateH">${panel}</div></div>`}
 function stepView(preview){const a=AW[preview?0:step],cur=preview?'':(picks[a.id]||'');
@@ -252,7 +250,6 @@ document.addEventListener('submit',async e=>{e.preventDefault();
   if(/\d|[@#$%^*_=+<>{}\[\]|\\/]/.test(v)){err='Names can only use letters, spaces, hyphens and apostrophes.';return render()}
   if(parts.every(w=>w.replace(/[^\p{L}]/gu,'').length<2)){err='Please spell out at least your first or last name in full.';return render()}
   voter=v;store.set('voter',v);
-  if(SCRIPT_URL){busy=true;render();try{const done=await checkVoted(v);busy=false;if(done){view='already';return render()}}catch(x){busy=false;err='Couldn’t check your name just now. Please try again.';return render()}}
   go(0);setTimeout(()=>{const f=$('pickTxt');f&&f.focus({preventScroll:true})},350)}
 });
 $('app').addEventListener('input',e=>{if(e.target.id==='pickTxt'){capture();drawNav()}});

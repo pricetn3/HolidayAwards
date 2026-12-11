@@ -5,13 +5,13 @@ A festive voting page for the IT team's five holiday awards, hosted on GitHub Pa
 Each ballot is saved as a row in a Google Sheet that only you can open. A small Google Apps Script attached to the Sheet receives the ballots and enforces the rules, so nobody can get around them from their browser:
 
 - Anyone with the link can **add** a ballot, but nobody can **read** the Sheet except you.
-- **One ballot per person.** A second ballot under the same or a matching name is refused. Matching ignores capitals, spacing, accents and middle names, and understands "Last, First", first initials, short forms (Josh/Joshua) and common nicknames (Dave/David).
+- **One ballot per name.** A second ballot under the same name (ignoring capitals and extra spaces) is refused.
 - Ballots are refused after **Dec 18, 2026, 10:00 AM Eastern**.
 - The time on each row is stamped by Google, not the voter's computer.
 
 GitHub Pages is public, so the page contains no teammate names and no secrets. The script URL in the page can only add ballots or check whether a name has voted.
 
-**Honor system:** the page can't verify that someone typed their own name. It does stop a second ballot under the same name, and the Sheet shows every name and time, so anything odd is easy to spot.
+**Honor system:** voters type their own first and last name, and the page can't verify it. It does refuse a second ballot under the same name, and the Sheet shows every name and time, so anything odd is easy to spot.
 
 ---
 
@@ -22,12 +22,16 @@ GitHub Pages is public, so the page contains no teammate names and no secrets. T
 2. Don't share it with anyone. That's what keeps the results private.
 
 ### 2. Add the script
+Open the script from the Sheet (**Extensions → Apps Script**), not from script.google.com, so it's linked to the Sheet.
+
 1. In the Sheet: **Extensions → Apps Script**.
 2. Delete what's in `Code.gs` and paste in everything from `apps-script/Code.gs` in this repo.
 3. If your team isn't on Eastern time, change the `DEADLINE` line at the top (it's in UTC: 10 AM Central is `16:00:00Z`, Mountain `17:00:00Z`, Pacific `18:00:00Z`).
 4. Click **Save** (the disk icon).
 
 ### 3. Publish the script as a web app
+To check it's working afterward, open the web app URL in your browser. You should see `{"ok":true,"open":true}`.
+
 1. Click **Deploy → New deployment**.
 2. Click the gear next to "Select type" and choose **Web app**.
 3. Set **Execute as: Me** and **Who has access: Anyone**.
@@ -50,7 +54,7 @@ Until it's filled in, the page shows "Voting isn't connected yet."
 
 ### 6. Test it
 1. Open the page, enter a test name (for example "Test Person"), vote and seal. A row should appear in the **Ballots** tab.
-2. Try the same name again. It should say that name already voted.
+2. Try sealing another ballot with the same name. It should say that name already voted.
 3. Delete the test row before sharing the link.
 
 ## Viewing results
